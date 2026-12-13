@@ -30,6 +30,10 @@ ol{padding-left:24px}li{margin:6px 0}
 .two .card{margin-top:24px}
 .note{background:var(--yellow)}
 p+p{margin-top:8px}
+.ver{background:var(--paper);border:4px solid var(--ink);border-radius:14px;padding:10px 16px;margin-bottom:14px}
+.ver b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;display:block}
+.ver.new{background:var(--yellow)}
+.tag{display:inline-block;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:8px;font-size:14px;padding:0 8px;margin-left:10px;vertical-align:middle;font-family:Roboto,sans-serif}
 .ios{display:none}
 body.is-ios .ios{display:block}
 @media(max-width:760px){.top,.two{grid-template-columns:1fr;gap:0}.top .shot{margin-top:8px}.two .card+.card{margin-top:24px}h1{-webkit-text-stroke-width:10px}}
@@ -42,6 +46,7 @@ body.is-ios .ios{display:block}
   <div>
     <p class="lead">Arkadaşlarınla aynı odada, 6 kişiye kadar arena savaşı.</p>
     <div class="card note ios" style="margin:0 0 14px"><p>iPhone'a siteden oyun kurulamıyor. Şimdilik Android telefonda ya da bilgisayarda oynayabilirsin.</p></div>
+    <p class="ver" id="ver" hidden></p>
     <div id="links">
       <a class="btn" id="apk" href="https://github.com/furkankisisel/catisma-indir/releases/latest/download/Catisma.apk"><b>ANDROID'E İNDİR</b><span>APK, 66 MB, Android 7.1 ve üstü (64 bit)</span></a>
       <a class="btn alt" id="win" href="https://github.com/furkankisisel/catisma-indir/releases/latest/download/Catisma-Windows.zip"><b>WINDOWS'A İNDİR</b><span>ZIP, 61 MB</span></a>
@@ -63,6 +68,30 @@ body.is-ios .ios{display:block}
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 if(ios)document.body.classList.add('is-ios');
 if(/Windows/.test(ua)){const l=document.getElementById('links');l.prepend(document.getElementById('win'));document.getElementById('win').classList.remove('alt');document.getElementById('apk').classList.add('alt')}
+// Sürüm bilgisi oyunun güncelleme dosyasından gelir; bu tarayıcıdan indirilen sürüm hatırlanır
+const mine=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{
+  const box=document.getElementById('ver');
+  const date=v.date?new Date(v.date).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
+  const head=document.createElement('b'),note=document.createElement('span');
+  head.textContent='Güncel sürüm: '+v.build;
+  box.append(head,note);box.hidden=false;
+  const paint=()=>{
+    const had=Math.max(mine('catisma-apk'),mine('catisma-win'));
+    box.classList.toggle('new',had>0&&had<v.build);
+    note.textContent=(date?date+'. ':'')+(had===0?'Oyundaki sürüm numarası bundan küçükse güncelle.':had<v.build?'Buradan en son sürüm '+had+' inmişti. Yeni sürüm var!':'Bu sürümü buradan indirdin, güncelsin.');
+    for(const [id,key] of [['apk','catisma-apk'],['win','catisma-win']]){
+      const a=document.getElementById(id),title=a.querySelector('b');
+      a.querySelector('.tag')?.remove();
+      const t=document.createElement('i');t.className='tag';t.style.fontStyle='normal';
+      const got=mine(key);
+      t.textContent='Sürüm '+v.build+(got&&got<v.build?' · YENİ':got>=v.build?' · indirildi':'');
+      title.append(t);
+      a.onclick=()=>{try{localStorage.setItem(key,v.build)}catch(e){}setTimeout(paint,300)};
+    }
+  };
+  paint();
+}).catch(()=>{});
 </script>
 </body>
 </html>
