@@ -79,7 +79,7 @@ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=
   const paint=()=>{
     const had=Math.max(mine('catisma-apk'),mine('catisma-win'));
     box.classList.toggle('new',had>0&&had<v.build);
-    note.textContent=(date?date+'. ':'')+(had===0?'Oyundaki sürüm numarası bundan küçükse güncelle.':had<v.build?'Buradan en son sürüm '+had+' inmişti. Yeni sürüm var!':'Bu sürümü buradan indirdin, güncelsin.');
+    note.textContent=(date?date+'. ':'')+(had===0?'Oyunda "Güncelle" düğmesi yoksa ve eski bir sürümün varsa yeniden indir.':had<v.build?'Buradan en son sürüm '+had+' inmişti. Yeni sürüm var!':'Bu sürümü buradan indirdin, güncelsin.');
     for(const [id,key] of [['apk','catisma-apk'],['win','catisma-win']]){
       const a=document.getElementById(id),title=a.querySelector('b');
       a.querySelector('.tag')?.remove();
